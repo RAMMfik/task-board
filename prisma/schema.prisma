@@ -1,0 +1,44 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// type: work | personal
+// status: active | paused | done | archived
+model Project {
+  id             String   @id @default(cuid())
+  name           String
+  description    String?
+  type           String   @default("work")
+  status         String   @default("active")
+  color          String   @default("#6366f1")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  lastActivityAt DateTime @default(now())
+  tasks          Task[]
+}
+
+// status: new | in_progress | waiting | paused | done
+// priority: low | medium | high | critical
+model Task {
+  id             String    @id @default(cuid())
+  projectId      String
+  project        Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title          String
+  description    String?
+  comment        String?
+  status         String    @default("new")
+  priority       String    @default("medium")
+  hasDueDate     Boolean   @default(false)
+  dueDate        DateTime?
+  isPinned       Boolean   @default(false)
+  isWaiting      Boolean   @default(false)
+  isFocusToday   Boolean   @default(false)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  lastActivityAt DateTime  @default(now())
+}
